@@ -136,9 +136,9 @@ def test_node_parameter_editing_and_adding(pipeline_tab):
     view._on_node_selected("node3")
     
     # 1. Edit parameter
-    view.config_panel._fields["threshold"].setText("0.25")
-    # Trigger textChanged manually since we're setting it programmatically in tests
-    view.config_panel._handle_change()
+    # Float params are rendered as a QDoubleSpinBox; setValue emits
+    # valueChanged, which calls _handle_change and saves the config.
+    view.config_panel._widgets["threshold"].setValue(0.25)
     assert ctrl.state.get_config("node3")["threshold"] == 0.25
     
     # 2. Add parameter
