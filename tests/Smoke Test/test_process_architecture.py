@@ -15,6 +15,11 @@ from pyasl.pipeline.pipeline import Pipeline
 from pyasl.pipeline.node import Node
 from pyasl.gui.threads.pipeline_worker import PipelineWorkerThread
 
+# The worker runs in a separate process. With the 'spawn' start method
+# (the default on Windows and macOS) that process re-imports pyasl before
+# running anything, which takes several seconds, so 5 s is too short.
+SIGNAL_TIMEOUT_MS = 30_000
+
 
 def test_process_helper_identity():
     """Verify set_process_identity updates process name without error."""
@@ -57,7 +62,7 @@ def test_pipeline_worker_thread_process_isolation(qtbot):
     worker.pipeline_done.connect(lambda res: signals_received["done"].append(res))
     worker.error_occurred.connect(lambda err: signals_received["error"].append(err))
 
-    with qtbot.waitSignal(worker.pipeline_done, timeout=5000):
+    with qtbot.waitSignal(worker.pipeline_done, timeout=SIGNAL_TIMEOUT_MS):
         worker.start()
 
     worker.wait(3000)
@@ -85,7 +90,7 @@ def test_pipeline_worker_thread_error_handling(qtbot):
     errors = []
     worker.error_occurred.connect(errors.append)
 
-    with qtbot.waitSignal(worker.error_occurred, timeout=5000):
+    with qtbot.waitSignal(worker.error_occurred, timeout=SIGNAL_TIMEOUT_MS):
         worker.start()
 
     worker.wait(3000)
